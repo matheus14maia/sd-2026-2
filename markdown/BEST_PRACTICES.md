@@ -454,6 +454,20 @@ nada que nao esteja no contrato.
   entregue fica ao lado (`Trabalho3-relatorio.pdf`): mudou o HTML, gere o PDF de
   novo. PDF so com fontes TrueType (Carlito, Caladea, JetBrains Mono); conferir com
   `pdffonts`.
+- **Gerar o PDF do relatorio sem dialogo:** `chrome --headless=new
+  --no-pdf-header-footer --user-data-dir=<pasta temporaria>
+  --print-to-pdf=apresentacao/Trabalho3-relatorio.pdf <file:///...html>`. Sai igual
+  ao Ctrl+P (A4, margens e rodape "pagina X de Y" do `@page`). No Windows sem
+  Carlito/Caladea o Chrome usa Calibri/Cambria/Consolas (tambem TrueType). Confira
+  o numero de paginas depois: o limite e 5.
+- **Prints do console do GCP:** o login do Google recusa navegador automatizado
+  ("Esse navegador ou app pode nao ser seguro"). Capture pelo Chrome do dia a dia,
+  ja logado na conta do projeto, com a depuracao remota ligada em
+  `chrome://inspect/#remote-debugging`; a porta fica em `User Data/DevToolsActivePort`.
+  Recorte a barra superior (avatar e conta) antes de versionar, porque o repositorio
+  e publico, e no Secret Manager mostre so a lista de nomes, nunca a versao.
+  A Figura 2 do relatorio usa prints na proporcao 2,4:1 (1440x600 px); outra
+  proporcao muda a altura da grade e pode empurrar a secao 6 para a pagina 6.
 
 ## Deploy em varias VMs
 

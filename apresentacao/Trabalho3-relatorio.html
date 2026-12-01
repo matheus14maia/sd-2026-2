@@ -99,6 +99,20 @@
   .acesso-publico { color: var(--verde); font-weight: 700; }
   .acesso-iam { color: var(--cinza); font-weight: 700; }
   .quebra { break-before: page; }
+
+  /* prints do console do GCP (Figura 2) */
+  .grade-prints { display: grid; grid-template-columns: 1fr 1fr; gap: 5pt 6pt; }
+  .grade-prints div { break-inside: avoid; }
+  .grade-prints img { display: block; width: 100%; height: auto; border: .5pt solid #b8c0c8; }
+  .grade-prints span { display: block; font-family: var(--sans); font-size: 7.8pt; color: var(--cinza); margin-top: 1.5pt; }
+  .grade-prints span b { color: var(--tinta); }
+
+  /* secao do codigo-fonte */
+  .repo { font-family: var(--sans); font-size: 10.5pt; margin: 2pt 0 5pt; }
+  .repo a { color: #1f4f82; font-weight: 700; text-decoration: none; }
+  ul.arquivos { margin: 2pt 0 4pt; padding-left: 13pt; font-size: 9.4pt; }
+  ul.arquivos li { margin-bottom: 1.6pt; }
+  .meta a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -109,7 +123,7 @@
   <div class="subtitulo">Microsserviços em contêineres no Cloud Run, banco no Cloud SQL e tolerância a falhas</div>
   <div class="meta">
     <div><span>Integrantes</span>Matheus Maia, Kelvin Bruno e Victor Hugo Ferreira</div>
-    <div><span>Código-fonte</span>github.com/matheus14maia/sd-2026-2</div>
+    <div><span>Código-fonte</span><a href="https://github.com/matheus14maia/sd-2026-2">github.com/matheus14maia/sd-2026-2</a></div>
     <div><span>Entrega</span>02/12/2026</div>
   </div>
 </header>
@@ -124,7 +138,7 @@
 
 <h2><span class="num">2</span>Arquitetura no Google Cloud</h2>
 
-<p>A Figura 1 mostra os componentes implantados no projeto <code>sistemas-distribuidos-505422</code>, região <code>us-central1</code>, e a Tabela 1 resume o papel de cada serviço gerenciado. O caminho de um pedido (<code>POST /pedidos</code>) atravessa todas as camadas:</p>
+<p>A Figura 1 mostra os componentes implantados no projeto <code>sistemas-distribuidos-505422</code>, região <code>us-central1</code>, a Tabela 1 resume o papel de cada serviço gerenciado e a Figura 2 (seção 5) mostra esses recursos no console. O caminho de um pedido (<code>POST /pedidos</code>) atravessa todas as camadas:</p>
 <ol>
   <li>O navegador baixa a interface do <code>delivery-frontend</code>; o arquivo <code>/config.js</code>, gerado pelo nginx a partir da variável <code>API_URL</code>, informa o endereço do Gateway.</li>
   <li>A chamada de dados vai direto ao <code>delivery-gateway</code> com <code>Authorization: Bearer</code>. O Gateway barra na borda o que é inválido (401 sem token válido, 403 sem o papel exigido, 400 para corpo fora do contrato) antes de qualquer chamada gRPC, e tira o dono do pedido do próprio token.</li>
@@ -359,27 +373,13 @@
 </table>
 
 <h3>Dockerfiles e imagens</h3>
-<p>Há um Dockerfile por papel: <code>frontend/Dockerfile</code>, <code>docker/gateway.Dockerfile</code>, <code>docker/migrador.Dockerfile</code> e <code>docker/microsservico.Dockerfile</code>, que gera Usuários, Catálogo e Pedidos pelo argumento <code>SERVICO</code>. Todos são multi-stage. No Gateway e nos microsserviços, um estágio compila os <code>.proto</code> (o <code>grpcio-tools</code> fica fora da imagem final), outro instala as dependências num venv com cache do BuildKit e remove o <code>pip</code>, e o final copia só o venv, os stubs e o código do componente, já compilado em bytecode; o migrador segue o mesmo padrão sem o estágio dos stubs, e no frontend o Node existe só no estágio de build: a imagem final é o nginx com os arquivos estáticos. Todas rodam sem root; os serviços têm <code>HEALTHCHECK</code> e recebem o <code>SIGTERM</code> no processo principal, para encerrar de forma limpa; e o <code>.dockerignore</code> funciona como lista de permissão. As dependências são separadas por papel: o Gateway não leva o driver do PostgreSQL e o migrador não leva gRPC.</p>
-
-<div class="bloco">
-<div class="legenda-tabela"><b>Tabela 3.</b> Imagens publicadas no Artifact Registry (tamanho descompactado, <code>docker images</code>).</div>
-<table>
-  <thead><tr><th style="width:28%">Imagem</th><th style="width:34%">Base do estágio final</th><th>Tamanho</th></tr></thead>
-  <tbody>
-    <tr><td><code>frontend</code></td><td><code>nginx-unprivileged:1.28-alpine</code></td><td>81,8 MB (o build do Vite soma menos de 1 MB à base)</td></tr>
-    <tr><td><code>gateway</code></td><td><code>python:3.12-slim</code></td><td>276 MB</td></tr>
-    <tr><td><code>usuarios</code>, <code>catalogo</code>, <code>pedidos</code></td><td><code>python:3.12-slim</code></td><td>281 MB cada; as três compartilham as camadas de base e de dependências</td></tr>
-    <tr><td><code>migrador</code></td><td><code>python:3.12-slim</code></td><td>208 MB</td></tr>
-    <tr><td class="nota">referência: imagem única do Trabalho 2</td><td class="nota"><code>python:3.12-slim</code>, um estágio, root</td><td class="nota">308 MB, com o compilador de Protobuf e todas as dependências em todos os papéis</td></tr>
-  </tbody>
-</table>
-</div>
+<p>Há um Dockerfile por papel: <code>frontend/Dockerfile</code>, <code>docker/gateway.Dockerfile</code>, <code>docker/migrador.Dockerfile</code> e <code>docker/microsservico.Dockerfile</code>, que gera Usuários, Catálogo e Pedidos pelo argumento <code>SERVICO</code>. Todos são multi-stage. No Gateway e nos microsserviços, um estágio compila os <code>.proto</code> (o <code>grpcio-tools</code> fica fora da imagem final), outro instala as dependências num venv com cache do BuildKit e remove o <code>pip</code>, e o final copia só o venv, os stubs e o código do componente, já compilado em bytecode; o migrador segue o mesmo padrão sem o estágio dos stubs, e no frontend o Node existe só no estágio de build: a imagem final é o nginx com os arquivos estáticos. Todas rodam sem root; os serviços têm <code>HEALTHCHECK</code> e recebem o <code>SIGTERM</code> no processo principal, para encerrar de forma limpa; e o <code>.dockerignore</code> funciona como lista de permissão. As dependências são separadas por papel: o Gateway não leva o driver do PostgreSQL e o migrador não leva gRPC. Resultado: frontend com 81,8 MB, Gateway com 276 MB, cada microsserviço com 281 MB (as três imagens compartilham as camadas de base) e migrador com 208 MB, contra 308 MB da imagem única do Trabalho 2, que levava tudo em todos os papéis.</p>
 
 <h2><span class="num">4</span>Estratégia de resiliência</h2>
 
 <p>Na nuvem, falha parcial é rotina: instância que sobe a frio, revisão nova substituindo a anterior, banco reiniciando, oscilação de rede. A estratégia combina recursos da plataforma com mecanismos no código, concentrados na classe <code>ClienteResiliente</code> (<code>src/comum/resiliencia.py</code>), usada pelo Gateway para chamar os três microsserviços e pelo Pedidos para chamar o Catálogo, e no interceptador comum dos servidores gRPC (<code>src/comum/servidor_grpc.py</code>). Todos os parâmetros vêm de variáveis de ambiente com valor padrão.</p>
 
-<div class="legenda-tabela"><b>Tabela 4.</b> Mecanismos de tolerância a falhas.</div>
+<div class="legenda-tabela"><b>Tabela 3.</b> Mecanismos de tolerância a falhas.</div>
 <table>
   <thead><tr><th style="width:15%">Mecanismo</th><th>Funcionamento</th><th style="width:27%">Configuração no Cloud Run</th></tr></thead>
   <tbody>
@@ -398,7 +398,7 @@
 <p><b>O que o usuário vê.</b> Indisponibilidade nunca vira erro 500 genérico: <code>UNAVAILABLE</code>, <code>DEADLINE_EXCEEDED</code>, <code>CANCELLED</code> e <code>RESOURCE_EXHAUSTED</code> viram 503 com <code>Retry-After</code> e uma mensagem que o frontend apresenta em linguagem clara; o cardápio entra em modo de segurança com a lista salva; e a aba Saúde da cozinha mostra o health check de cada microsserviço e o estado de cada circuito.</p>
 
 <div class="bloco">
-<div class="legenda-tabela"><b>Tabela 5.</b> Roteiro automático <code>scripts/testar_resiliencia.py</code> contra a URL pública do Gateway no Cloud Run, em 27/11/2026, derrubando o Catálogo com <code>FALHA_PERCENTUAL=100</code>. Os tempos são vistos do cliente, no Brasil, e incluem a ida e volta até <code>us-central1</code>.</div>
+<div class="legenda-tabela"><b>Tabela 4.</b> Roteiro automático <code>scripts/testar_resiliencia.py</code> contra a URL pública do Gateway no Cloud Run, em 27/11/2026, derrubando o Catálogo com <code>FALHA_PERCENTUAL=100</code>. Os tempos são vistos do cliente, no Brasil, e incluem a ida e volta até <code>us-central1</code>.</div>
 <table>
   <thead><tr><th style="width:36%">Situação</th><th>Resultado medido</th></tr></thead>
   <tbody>
@@ -416,7 +416,7 @@
 <h2><span class="num">5</span>Links públicos HTTPS e configuração no Cloud Run</h2>
 
 <div class="bloco">
-<div class="legenda-tabela"><b>Tabela 6.</b> Serviços implantados no Cloud Run (região <code>us-central1</code>). A tabela é impressa no fim de <code>scripts/gcp/cloud-run/implantar.sh</code> e por <code>status.sh</code>.</div>
+<div class="legenda-tabela"><b>Tabela 5.</b> Serviços implantados no Cloud Run (região <code>us-central1</code>). A tabela é impressa no fim de <code>scripts/gcp/cloud-run/implantar.sh</code> e por <code>status.sh</code>.</div>
 <table>
   <thead><tr><th style="width:31%">Serviço</th><th style="width:13%">Acesso</th><th>URL</th></tr></thead>
   <tbody>
@@ -429,21 +429,29 @@
 </table>
 </div>
 
-<p><b>Implantação.</b> Tudo é implantado pelo Cloud Shell com um comando, <code>bash scripts/gcp/cloud-run/implantar.sh</code>, que pode ser repetido a cada versão: habilita as APIs, cria o repositório de imagens, liga o Cloud SQL, cria os segredos (senhas sorteadas; só a da cozinha é digitada) e as contas de serviço com papéis mínimos, constrói as imagens no Cloud Build, executa o job de migração e implanta os microsserviços e, por fim, Gateway e frontend, com o CORS apontando para a URL do frontend. Entre os testes, <code>desligar.sh</code> desliga o Cloud SQL, o maior custo, e para ou exclui as VMs do Trabalho 2; <code>ligar.sh</code> religa o banco antes da apresentação; o Cloud Run, com mínimo de zero instâncias, não cobra parado.</p>
+<p><b>Implantação.</b> Tudo é implantado pelo Cloud Shell com um comando, <code>bash scripts/gcp/cloud-run/implantar.sh</code>, que pode ser repetido a cada versão: habilita as APIs, liga o Cloud SQL, cria segredos e contas de serviço com papéis mínimos, constrói as imagens no Cloud Build, executa o job de migração e implanta microsserviços, Gateway e frontend, com o CORS apontando para o frontend. <code>desligar.sh</code> desliga o Cloud SQL (o maior custo) entre os testes e <code>ligar.sh</code> o religa; o Cloud Run, com mínimo de zero instâncias, não cobra parado.</p>
 
-<div class="bloco">
-<div class="legenda-tabela"><b>Tabela 7.</b> Variáveis de ambiente de cada serviço, visíveis e editáveis no painel do Cloud Run (<i>Editar e implantar nova revisão › Variáveis e secrets</i>). Os segredos aparecem como referência ao Secret Manager, sem o valor.</div>
-<table>
-  <thead><tr><th style="width:21%">Serviço</th><th>Variáveis de ambiente</th><th style="width:19%">Segredos</th></tr></thead>
-  <tbody>
-    <tr><td><code>delivery-gateway</code></td><td><code>USUARIOS_HOST</code>, <code>CATALOGO_HOST</code> e <code>PEDIDOS_HOST</code> (endereços <code>run.app</code>) com <code>*_PORTA=443</code>, que liga o TLS; <code>CORS_ORIGENS</code> (URL do frontend); <code>GRPC_TIMEOUT</code> e <code>GRPC_PRAZO_TOTAL</code>; <code>LOG_JSON=1</code>; <code>RASTREAMENTO=gcp</code></td><td><code>JWT_SEGREDO</code>, <code>CHAVE_INTERNA</code></td></tr>
-    <tr><td><code>delivery-usuarios</code>, <code>delivery-catalogo</code></td><td><code>DB_HOST=/cloudsql/&lt;conexão&gt;</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_POOL_MAX=3</code>, <code>MAX_WORKERS=20</code>, tempos do gRPC, <code>LOG_JSON=1</code>, <code>RASTREAMENTO=gcp</code>; na demonstração, <code>FALHA_PERCENTUAL</code> e <code>FALHA_ATRASO_MS</code></td><td><code>DB_PASSWORD</code>, <code>CHAVE_INTERNA</code></td></tr>
-    <tr><td><code>delivery-pedidos</code></td><td>as mesmas, mais <code>CATALOGO_HOST</code> e <code>CATALOGO_PORTA=443</code></td><td><code>DB_PASSWORD</code>, <code>CHAVE_INTERNA</code></td></tr>
-    <tr><td><code>delivery-frontend</code></td><td><code>API_URL</code> (URL do Gateway, servida em <code>/config.js</code>)</td><td>nenhum</td></tr>
-    <tr><td><code>delivery-migrador</code> (job)</td><td><code>DB_*</code> como acima e <code>DEMO_LOGIN=professor</code></td><td><code>DB_PASSWORD</code>, <code>DEMO_SENHA</code></td></tr>
-  </tbody>
-</table>
-</div>
+<p><b>Configuração.</b> Tudo o que muda entre ambientes é variável de ambiente editável no painel do Cloud Run: endereços dos microsserviços (porta 443, com TLS), <code>CORS_ORIGENS</code>, tempos do gRPC, <code>DB_HOST=/cloudsql/&lt;conexão&gt;</code>, <code>API_URL</code> e a injeção de falha da demonstração. Senhas, segredo do JWT e chave interna entram como referência ao Secret Manager, sem o valor.</p>
+
+<figure class="bloco">
+  <div class="grade-prints">
+    <div><img src="../docs/evidencias/nuvem/img/20-console-cloud-run.png" alt="Lista de serviços do Cloud Run no console"><span><b>(a) Cloud Run:</b> os cinco serviços ativos em <code>us-central1</code>, com acesso público</span></div>
+    <div><img src="../docs/evidencias/nuvem/img/21-console-cloud-sql.png" alt="Instância do Cloud SQL no console"><span><b>(b) Cloud SQL:</b> instância <code>delivery-postgres</code> ativa, PostgreSQL 16.15</span></div>
+    <div><img src="../docs/evidencias/nuvem/img/22-console-artifact-registry.png" alt="Imagens no Artifact Registry"><span><b>(c) Artifact Registry:</b> as seis imagens do repositório <code>delivery</code></span></div>
+    <div><img src="../docs/evidencias/nuvem/img/23-console-secret-manager.png" alt="Segredos no Secret Manager"><span><b>(d) Secret Manager:</b> os quatro segredos (só os nomes)</span></div>
+  </div>
+  <figcaption><b>Figura 2.</b> Console do GCP no projeto <code>sistemas-distribuidos-505422</code>, capturado em 01/12/2026 com o sistema no ar.</figcaption>
+</figure>
+
+<h2><span class="num">6</span>Código-fonte</h2>
+
+<p class="repo">Repositório público: <a href="https://github.com/matheus14maia/sd-2026-2">https://github.com/matheus14maia/sd-2026-2</a> (branch <code>main</code>)</p>
+<ul class="arquivos">
+  <li><b>Dockerfiles:</b> <code>frontend/Dockerfile</code> e <code>docker/</code> (<code>gateway</code>, <code>microsservico</code> e <code>migrador</code>).</li>
+  <li><b>Build e implantação:</b> <code>scripts/gcp/cloud-run/</code> (<code>cloudbuild.yaml</code>, <code>implantar.sh</code>, <code>ligar.sh</code>, <code>desligar.sh</code>, <code>status.sh</code>) e <code>docker-compose.yml</code>.</li>
+  <li><b>Banco de dados:</b> <code>db/schema.sql</code> e <code>db/seed.sql</code>, aplicados por <code>scripts/migrar_banco.py</code> (job <code>delivery-migrador</code>).</li>
+  <li><b>Módulos:</b> <code>proto/</code>, <code>src/gateway</code>, <code>src/usuarios</code>, <code>src/catalogo</code>, <code>src/pedidos</code>, <code>src/comum</code> e <code>frontend/</code>; testes em <code>scripts/testar_*.py</code>.</li>
+</ul>
 
 </body>
 </html>
