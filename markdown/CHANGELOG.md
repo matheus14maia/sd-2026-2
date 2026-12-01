@@ -14,6 +14,12 @@
 
 ---
 
+## 2026-12-01
+
+| Horario | Task | Detalhe |
+|---------|------|---------|
+| 18:40 | Relatorio tecnico final com prints do console do GCP | Versao de entrega do relatorio (5 paginas, PDF). Nova Figura 2 em grade 2x2 com prints reais do console do projeto `sistemas-distribuidos-505422`, capturados em 01/12/2026 com o sistema no ar: lista de servicos do Cloud Run (5 ativos em `us-central1`), visao geral da instancia `delivery-postgres` (PostgreSQL 16.15), imagens do repositorio `delivery` no Artifact Registry (6) e segredos do Secret Manager (so nomes). Os prints foram recortados sem a barra superior do console (avatar da conta) e na proporcao 2,4:1 do layout. Nova secao 6 "Codigo-fonte" com o link do repositorio e onde estao Dockerfiles, scripts de build, scripts do banco e modulos. Para caber em 5 paginas, sairam a tabela de tamanho das imagens (virou uma frase em "Dockerfiles e imagens") e a de variaveis por servico (virou o paragrafo "Configuracao"); tabelas renumeradas (1 a 5). Link do GitHub clicavel no cabecalho. As 5 URLs `run.app` conferidas no ar. PDF gerado com o Chrome headless (`--print-to-pdf --no-pdf-header-footer`), que respeita o rodape do `@page`. Arquivos: `apresentacao/Trabalho3-relatorio.html` e `.pdf`, `docs/evidencias/nuvem/img/20-console-cloud-run.png`, `21-console-cloud-sql.png`, `22-console-artifact-registry.png`, `23-console-secret-manager.png`. |
+
 ## 2026-11-27
 
 | Horario | Task | Detalhe |
